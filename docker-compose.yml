@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: brandsourcing-api
+    restart: unless-stopped
+    ports:
+      - "3333:3333"
+    environment:
+      - NODE_ENV=production
+      - HOST=0.0.0.0
+      - PORT=3333
+      - APP_KEY=${APP_KEY}
+      - LOG_LEVEL=info
+      - SMTP_HOST=${SMTP_HOST}
+      - SMTP_PORT=${SMTP_PORT}
+      - SMTP_USERNAME=${SMTP_USERNAME}
+      - SMTP_PASSWORD=${SMTP_PASSWORD}
+      - FROM_EMAIL=${FROM_EMAIL}
+      - FROM_NAME=${FROM_NAME}
+      - NOTIFICATION_EMAILS=${NOTIFICATION_EMAILS}
+    volumes:
+      - backend-data:/app/tmp
+    networks:
+      - brandsourcing
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        - NUXT_PUBLIC_API_BASE=http://backend:3333/api
+    container_name: brandsourcing-web
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NUXT_PUBLIC_API_BASE=http://backend:3333/api
+    depends_on:
+      - backend
+    networks:
+      - brandsourcing
+
+volumes:
+  backend-data:
+
+networks:
+  brandsourcing:
+    driver: bridge
